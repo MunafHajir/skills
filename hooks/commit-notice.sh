@@ -13,9 +13,9 @@
 #
 # Works with Bash 3.2, the version macOS ships.
 
-[ "${MUNAFHAJIR_COMMIT_NOTICE:-on}" = "off" ] && exit 0
-
+# Read all input first, so that the sender never writes to a closed pipe.
 input=$(cat)
+[ "${MUNAFHAJIR_COMMIT_NOTICE:-on}" = "off" ] && exit 0
 case "$input" in *commit*) ;; *) exit 0 ;; esac
 
 number_or() { case "$1" in '' | *[!0-9]*) echo "$2" ;; *) echo "$1" ;; esac; }
@@ -28,17 +28,21 @@ protected=${MUNAFHAJIR_COMMIT_PROTECTED:-main master}
 
 conventional='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'
 
+# Like head -n, but reads to the end. Where SIGPIPE is ignored, closing a pipe
+# early makes the writing side print errors.
+first() { awk -v max="$1" 'NR <= max'; }
+
 # Prints the first string value of a JSON key, unescaped enough for paths.
 json_string() {
   printf '%s' "$input" |
     grep -oE "\"$1\"[[:space:]]*:[[:space:]]*\"([^\"\\\\]|\\\\.)*\"" |
-    head -n 1 |
+    first 1 |
     sed -E 's/^"[^"]*"[[:space:]]*:[[:space:]]*"//; s/"$//; s/\\n/ ; /g; s/\\(["\\\/])/\1/g'
 }
 
 cwd=$(json_string cwd)
 command=$(json_string command)
-[ -n "$cwd" ] && cd "$cwd" 2>/dev/null
+if [ -n "$cwd" ]; then cd "$cwd" 2>/dev/null || exit 0; fi
 
 # Claude often runs `cd project && git commit` or `git -C project commit` from
 # a parent folder, so look in those folders as well as the current one.
@@ -100,7 +104,7 @@ review() {
 
   secret=$(git diff-tree --root --no-commit-id --name-only --diff-filter=d -r "$sha" |
     grep -iE '(^|/)(\.env(\.[^/]+)?|\.netrc|id_(rsa|dsa|ecdsa|ed25519)|credentials\.json|service-account[^/]*\.json|[^/]+\.(pem|key|p12|pfx|jks|keystore))$' |
-    grep -viE '\.(example|sample|template|dist)$' | head -n 1)
+    grep -viE '\.(example|sample|template|dist)$' | first 1)
   [ -n "$secret" ] &&
     echo "$secret may contain secrets. If it does, remove it from the commit before pushing. If it's already pushed, replace those secrets."
 
@@ -136,10 +140,10 @@ while IFS= read -r dir; do
   shas=$(cd "$dir" 2>/dev/null && new_commits)
   [ -n "$shas" ] || continue
   cd "$dir" 2>/dev/null || continue
-  top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" 2>/dev/null
+  cd "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || continue
   for sha in $shas; do
     echo "$sha" >>"$seen_file" 2>/dev/null
-    notices=$(review "$sha" | head -n 2)
+    notices=$(review "$sha" | first 2)
     [ -n "$notices" ] || continue
     short=$(git rev-parse --short "$sha")
     message="$message${message:+
