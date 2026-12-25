@@ -1,0 +1,16 @@
+{
+  "name": "munafhajir",
+  "description": "Munaf Hajir's skills for Claude Code.",
+  "owner": {
+    "name": "Munaf Hajir",
+    "url": "https://github.com/MunafHajir"
+  },
+  "plugins": [
+    {
+      "name": "munafhajir-skills",
+      "source": "./",
+      "description": "Claude Code skills for everyday development: cleaner commits and better project kickoffs.",
+      "category": "development"
+    }
+  ]
+}

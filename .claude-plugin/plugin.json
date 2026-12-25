@@ -1,0 +1,13 @@
+{
+  "name": "munafhajir-skills",
+  "version": "0.1.0",
+  "description": "Claude Code skills for everyday development: cleaner commits and better project kickoffs.",
+  "author": {
+    "name": "Munaf Hajir",
+    "url": "https://github.com/MunafHajir"
+  },
+  "homepage": "https://github.com/MunafHajir/skills",
+  "repository": "https://github.com/MunafHajir/skills",
+  "license": "MIT",
+  "keywords": ["skills", "git", "commits", "conventional-commits", "planning", "requirements"]
+}
