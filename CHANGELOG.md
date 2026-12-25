@@ -7,3 +7,4 @@ This project follows [Semantic Versioning](https://semver.org).
 ### Added
 
 - Plugin and marketplace, installable with one command.
+- `kickoff` skill for turning an idea into an agreed spec.

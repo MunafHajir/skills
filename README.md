@@ -44,6 +44,21 @@ Skills for a history that's easy to read, review and revert.
 
 Skills for getting the idea right before writing code.
 
+#### `/munafhajir-skills:kickoff`
+
+Starting something from scratch? This skill interviews you until the requirements are clear, so Claude doesn't build the wrong thing.
+
+```
+/munafhajir-skills:kickoff an app that helps my gym track memberships
+```
+
+- Asks plain-language questions in rounds, each with a recommended answer you can accept with "yes"
+- Points out vague answers, conflicts and plans too big for the time available
+- Saves the result to `docs/KICKOFF.md`, including anything it had to assume
+- Writes no code until you approve the plan
+
+It runs only when you type it, so it never interrupts other work. Say "enough" to end the interview early.
+
 ## Update or remove
 
 ```bash
