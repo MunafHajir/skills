@@ -3,6 +3,8 @@
 # Each case has its own repository and data folder, so cases run in parallel.
 # TEST_JOBS sets how many run at once (default 6).
 hook="$(cd "$(dirname "$0")/.." && pwd)/hooks/commit-notice.sh"
+# GitHub's Linux and macOS runners ignore SIGPIPE, so do the same everywhere.
+trap '' PIPE
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
